@@ -46,12 +46,28 @@ class AliasToolkit(Toolkit):
         if add_all and sandbox:
             # Get tools
             tools_schema = self.sandbox.list_tools()
+            
+            # 类型检查：确保 tools_schema 是字典
+            if not isinstance(tools_schema, dict):
+                logger.error(
+                    f"list_tools() returned unexpected type: {type(tools_schema)}, "
+                    f"value: {tools_schema}. Using empty dict instead."
+                )
+                tools_schema = {}
+            
             for category, function_dicts in tools_schema.items():
+                # 确保 function_dicts 也是字典
+                if not isinstance(function_dicts, dict):
+                    logger.warning(
+                        f"Category '{category}' has invalid type: {type(function_dicts)}, skipping"
+                    )
+                    continue
+                    
                 if (is_browser_toolkit and category == "playwright") or (
                     not is_browser_toolkit and category != "playwright"
                 ):
                     for _, function_json in function_dicts.items():
-                        if function_json["name"] not in self.tool_blacklist:
+                        if isinstance(function_json, dict) and function_json.get("name") not in self.tool_blacklist:
                             logger.info(f"add {function_json['name']}")
                             self._add_io_function(function_json)
 
