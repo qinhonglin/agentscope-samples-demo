@@ -93,7 +93,11 @@ class AliasAgentBase(ReActAgent):
                 # This is the wrapped version, get the original
                 original_method = original_method.__wrapped__
 
-            return await original_method(self, tool_choice=tool_choice)
+            # return await original_method(self, tool_choice=tool_choice)
+            # 绕过 thinking mode + tool_choice 冲突
+            effective_tool_choice = "auto" if tool_choice == "required" else tool_choice
+            return await original_method(self, tool_choice=effective_tool_choice)
+
 
         for i in range(MODEL_MAX_RETRIES - 1):
             try:

@@ -163,6 +163,20 @@ async def alias_post_print_hook(
     )
     last: bool = print_input.get("last", True)
 
+    # ========== 添加：过滤 thinking 块 ==========
+    if hasattr(msg, 'content') and isinstance(msg.content, list):
+        filtered_content = []
+        for block in msg.content:
+            # 跳过 thinking 块
+            if isinstance(block, dict) and block.get('type') == 'thinking':
+                continue
+            # 也检查对象类型
+            if hasattr(block, 'type') and getattr(block, 'type', None) == 'thinking':
+                continue
+            filtered_content.append(block)
+        msg.content = filtered_content
+    # ========== 添加结束 ==========
+
     # get the db_msg_id
     db_msg_id = self.message_sending_mapping.get(msg.id, None)
     db_msg_id = await send_as_msg(

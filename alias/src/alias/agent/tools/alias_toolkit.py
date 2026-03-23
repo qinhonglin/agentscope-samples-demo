@@ -50,6 +50,13 @@ class AliasToolkit(Toolkit):
                 if (is_browser_toolkit and category == "playwright") or (
                     not is_browser_toolkit and category != "playwright"
                 ):
+                    # Skip if function_dicts is not a dict (e.g., bool from failed MCP server)
+                    if not isinstance(function_dicts, dict):
+                        logger.warning(
+                            f"Skipping category '{category}': expected dict but got "
+                            f"{type(function_dicts).__name__}. MCP server may have failed to initialize."
+                        )
+                        continue
                     for _, function_json in function_dicts.items():
                         if function_json["name"] not in self.tool_blacklist:
                             logger.info(f"add {function_json['name']}")

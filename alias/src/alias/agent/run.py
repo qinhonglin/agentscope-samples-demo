@@ -10,9 +10,9 @@ from typing import Literal
 
 from loguru import logger
 
-from agentscope.formatter import DashScopeChatFormatter
+from agentscope.formatter import DashScopeChatFormatter, OpenAIChatFormatter
 from agentscope.memory import InMemoryMemory
-from agentscope.model import DashScopeChatModel
+from agentscope.model import DashScopeChatModel, OpenAIChatModel
 from agentscope_runtime.sandbox.box.sandbox import Sandbox
 
 from alias.agent.agents import (
@@ -48,6 +48,17 @@ from alias.agent.utils.llm_call_manager import (
 )
 
 MODEL_FORMATTER_MAPPING = {
+    "qwen3.5-plus": [
+        OpenAIChatModel(
+            api_key=os.environ.get("DASHSCOPE_API_KEY"),
+            model_name="qwen3.5-plus",
+            stream=True,
+            client_kwargs={
+                "base_url": "https://coding.dashscope.aliyuncs.com/v1"
+            },
+        ),
+        OpenAIChatFormatter(),
+    ],
     "qwen3-max": [
         DashScopeChatModel(
             api_key=os.environ.get("DASHSCOPE_API_KEY"),
