@@ -235,7 +235,7 @@ class WorkerManager(StateModule):
                 ]:
                     continue
                 # Handle regular worker reconstruction
-                new_toolkit = AliasToolkit(sandbox=self.base_sandbox)
+                new_toolkit = AliasToolkit(sandbox=self.base_sandbox, add_all=True)
 
                 rebuild_worker_pool[k] = (
                     worker_info,
@@ -367,7 +367,7 @@ class WorkerManager(StateModule):
 
         # Traditional AliasToolkit mode
         suffix = ""
-        worker_toolkit = AliasToolkit(sandbox=self.base_sandbox)
+        worker_toolkit = AliasToolkit(sandbox=self.base_sandbox, add_all=True)
         share_tools(
             self.worker_full_toolkit,
             worker_toolkit,

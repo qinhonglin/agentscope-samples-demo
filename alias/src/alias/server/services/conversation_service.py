@@ -27,7 +27,7 @@ from alias.server.services.state_service import StateService
 
 from alias.server.utils.timestamp import get_current_time
 
-from alias.runtime.alias_sandbox import AliasSandbox
+from alias.runtime.local_sandbox import LocalAliasSandbox
 
 
 class ConversationService(BaseService[Conversation]):
@@ -76,9 +76,9 @@ class ConversationService(BaseService[Conversation]):
         description: Optional[str] = "",
         chat_mode: Optional[ChatMode] = ChatMode.GENERAL,
     ):
-        sandbox = AliasSandbox(
-            base_url=settings.SANDBOX_URL,
-            bearer_token=settings.SANDBOX_BEARER_TOKEN,
+        # 使用本地沙箱
+        sandbox = LocalAliasSandbox(
+            workspace_dir=settings.LOCAL_WORKSPACE_DIR if hasattr(settings, 'LOCAL_WORKSPACE_DIR') else "/tmp/alias_workspace",
         )
         sandbox.__enter__()
 
@@ -87,26 +87,23 @@ class ConversationService(BaseService[Conversation]):
             name=name or "New conversation",
             description=description,
             sandbox_id=sandbox.sandbox_id,
-            sandbox_url=sandbox.desktop_url.replace(
-                "localhost",
-                settings.SANDBOX_PUBLIC_HOST,
-            ),
+            sandbox_url=sandbox.desktop_url,
             chat_mode=chat_mode,
         )
         conversation = await self.create(conversation_data)
         logger.info(f"Created conversation: {conversation.id}")
         return conversation
 
-    async def get_sandbox(self, conversation_id: uuid.UUID) -> AliasSandbox:
+    async def get_sandbox(self, conversation_id: uuid.UUID):
         conversation = await self.get(conversation_id)
         if not conversation:
             raise ConversationNotFoundError(
                 extra_info={"conversation_id": conversation_id},
             )
-        sandbox = AliasSandbox(
+        # 使用本地沙箱
+        sandbox = LocalAliasSandbox(
+            workspace_dir=settings.LOCAL_WORKSPACE_DIR if hasattr(settings, 'LOCAL_WORKSPACE_DIR') else "/tmp/alias_workspace",
             sandbox_id=conversation.sandbox_id,
-            base_url=settings.SANDBOX_URL,
-            bearer_token=settings.SANDBOX_BEARER_TOKEN,
         )
         return sandbox
 

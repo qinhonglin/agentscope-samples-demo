@@ -37,7 +37,7 @@ from alias.server.services.plan_service import PlanService
 from alias.server.services.state_service import StateService
 from alias.server.db.init_db import session_scope
 from alias.agent.run import arun_agents
-from alias.runtime.alias_sandbox import AliasSandbox
+from alias.runtime.local_sandbox import LocalAliasSandbox
 
 
 # pylint: disable=R0912
@@ -54,6 +54,14 @@ async def run_agent_worker(
     agent_task = None
 
     try:
+        # 如果没有 sandbox，创建一个本地沙箱
+        if sandbox is None:
+            from alias.server.core.config import settings
+            sandbox = LocalAliasSandbox(
+                workspace_dir=settings.LOCAL_WORKSPACE_DIR if hasattr(settings, 'LOCAL_WORKSPACE_DIR') else "/tmp/alias_workspace",
+            )
+            sandbox.__enter__()
+        
         agent_task = asyncio.create_task(
             arun_agents(
                 session_service=session_service,
@@ -146,10 +154,9 @@ class ChatService:
                 session=session,
             ).get_conversation(conversation_id)
 
-            sandbox = AliasSandbox(
-                sandbox_id=conversation.sandbox_id,
-                base_url=settings.SANDBOX_URL,
-                bearer_token=settings.SANDBOX_BEARER_TOKEN,
+            # 无沙箱模式：使用 LocalAliasSandbox，不需要 sandbox_id
+            sandbox = LocalAliasSandbox(
+                workspace_dir=settings.LOCAL_WORKSPACE_DIR if hasattr(settings, 'LOCAL_WORKSPACE_DIR') else "/tmp/alias_workspace",
             )
 
             message = await message_service.create_user_message(

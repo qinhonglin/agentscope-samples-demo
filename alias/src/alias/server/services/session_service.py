@@ -34,7 +34,7 @@ from alias.server.services.state_service import StateService
 from alias.server.services.message_service import MessageService
 
 
-from alias.runtime.alias_sandbox import AliasSandbox
+from alias.runtime.local_sandbox import LocalAliasSandbox
 
 
 def log_time(func) -> Any:
@@ -61,7 +61,7 @@ class SessionService:
         self,
         session_entity: SessionEntity,
         event_manager: Optional[EventManager] = None,
-        sandbox: Optional[AliasSandbox] = None,
+        sandbox: Optional[LocalAliasSandbox] = None,
     ):
         self.session_entity = session_entity
         self.event_manager = event_manager

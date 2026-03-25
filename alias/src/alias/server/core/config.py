@@ -92,6 +92,10 @@ class ServerConfig(BaseSettings):
         default="http://localhost:8000",
         description="Backend URL",
     )
+    BACKEND_PORT: int = Field(
+        default=8000,
+        description="Backend port",
+    )
     USER_PROFILING_BASE_URL: Optional[str] = Field(
         default=None,
         description="User profiling service URL",
@@ -211,6 +215,14 @@ class SandboxConfig(BaseSettings):
     SANDBOX_BEARER_TOKEN: Optional[str] = Field(
         default=None,
         description="Sandbox bearer token",
+    )
+    SANDBOX_MODE: Optional[str] = Field(
+        default="local",
+        description="沙箱模式：local（本地）或 container（容器）",
+    )
+    LOCAL_WORKSPACE_DIR: Optional[str] = Field(
+        default="/tmp/alias_workspace",
+        description="本地沙箱工作目录",
     )
     SANDBOX_PUBLIC_HOST: Optional[str] = Field(
         default="localhost",
